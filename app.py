@@ -1,88 +1,109 @@
-import pandas as pd
+from pathlib import Path
+import streamlit as st
+from pages import etiquette1, etiquette2, profil_simulation
+import plotly.express as px
 
-# 1) Chargement du CSV
-df = pd.read_csv(
-    r"C:/Users/victo/Documents/cours_mosef/cours_base_de_donnees_dashboards/bases_de_donnees/etiquette1/elecdom_conso_annuelles_update5.csv",
-    sep=";", 
-    encoding="utf-8",   # si souci d'accents, essaie: encoding="latin-1"
-    low_memory=False
-)
+# --- Page config ---
+st.set_page_config(page_title="Comparateur Énergie", layout="centered")
 
-# 2) Conversion de la colonne en float (gestion virgules éventuelles)
-df["consommation_kWh"] = (
-    df["consommation_kWh"]
-      .astype(str)
-      .str.replace("\xa0", "", regex=False)   # espace insécable éventuel
-      .str.replace(",", ".", regex=False)     # virgule -> point
-)
+st.markdown("""
+<style>
+.stApp { background-color: #0C2340 !important; }
 
-df["consommation_kWh"] = pd.to_numeric(df["consommation_kWh"], errors="coerce")
+/* Zoom logiciel (Chrome/Edge) */
+html { zoom: 1.15; }
 
-# 3) Vérifications
-#print(df.dtypes)
-#print(df["consommation_kWh"].head())
+/* Élargir la zone de contenu */
+.main .block-container { max-width: 1400px; padding-top: 2rem; }
 
-# 1️⃣ Agrégation par année + type d'appareil
-conso_par_type = df.groupby(["lib_annee", "appareil"], as_index=False)["consommation_kWh"].sum()
+.title {
+    font-size: 35px;
+    text-align: center;
+    color: white;
+    font-weight: bold;
+}
+.highlight { color: #FFB800; }
 
-# 2️⃣ Calcul du total par année
-totaux = conso_par_type.groupby("lib_annee")["consommation_kWh"].transform("sum")
+.custom-box {
+    background-color: white;
+    padding: 40px 0;
+    border-radius: 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.3s;
+    border: 3px solid transparent;
+    font-size: 20px;      
+    line-height: 1.2;
+    font-weight: bold;
+}
+.custom-box:hover { border: 3px solid #FFB800; }
 
-# 3️⃣ Pourcentage
-conso_par_type["%"] = (conso_par_type["consommation_kWh"] / totaux * 100).round(1)
-
-# 4️⃣ Optionnel : trier par année et conso décroissante
-conso_par_type = conso_par_type.sort_values(["lib_annee", "consommation_kWh"], ascending=[True, False])
-
-#print(conso_par_type.head(20))
-print(df["lib_annee"].unique())
-
-# Définir les rubriques et les appareils qui les composent
-rubriques = {
-    "Chauffage": [
-        "Chauffage électrique", "Chaudières", "Poêles", "Poëles"
-    ],
-    "Eau chaude": [
-        "Eau chaude sanitaire"
-    ],
-    "Électroménagers": [
-        "Réfrigérateur", "Réfricongélateur", "Congélateur", "Cave à vin", "Chambre froide",
-        "Lave linge", "Lave vaisselle", "Sèche linge",
-        "Plaques cuisson", "Cuisinières", "Fours", "Mini_Fours", "Four Micro-ondes", "Multicuiseurs",
-        "Hottes", "Bouilloires", "Cafetière_filtre", "Cafetière_expresso", "Divers cuisine",
-        "Piscines", "Pompes", "Tondeuse", "Nettoyage_sols", "Repassage"
-    ],
-    "Électronique + multimédia": [
-        "Téléviseurs", "Box TV", "Console de jeux", "Periph_multimedia", "Audio_TV",
-        "Hifi", "Enceintes", "Box Internet", "Périph_Internet_réseaux",
-        "Ordi_portables", "Ordi_fixes", "Imprimantes", "Périph_info_bureautique",
-        "Tablettes_smartph"
-    ],
-    "Éclairage + ventilation": [
-        "Eclairage", "Ventilation", "Clim_fixe", "Clim_mob_rafraich_Déshum"
-    ],
-    "Mobilité + divers": [
-        "Mobilité_électrique", "Sécurité", "Santé", "Loisirs"
-    ]
+/* 🔹 Supprimer soulignement sur les liens */
+a {
+    text-decoration: none !important;
+    color: inherit !important;
 }
 
-# Filtrer l’année (à adapter si tu mets un selectbox après)
-annee = "Juillet 2023 - Juillet 2024"
-df_latest = df[df["lib_annee"].str.strip() == annee]
+.compare-button {
+    background-color: #FFB800;
+    color: white;
+    font-weight: bold;
+    padding: 15px;
+    border: none;
+    border-radius: 30px;
+    width: 100%;
+    font-size: 18px;
+    cursor: pointer;
+}
+body { background-color: #0C2340; }
 
-# Retirer la ligne "Général"
-df_latest = df_latest[df_latest["appareil"] != "Général"]
+.icon {
+    font-size: 40px;
+    margin-bottom: 10px;
+}
+</style>
+""", unsafe_allow_html=True)
 
-# Agréger par rubrique
-resultats = []
-for rubrique, liste_appareils in rubriques.items():
-    conso = df_latest[df_latest["appareil"].isin(liste_appareils)]["consommation_kWh"].sum()
-    resultats.append((rubrique, conso))
+# --- Session ---
+if "page" not in st.session_state:
+    st.session_state["page"] = "home"
 
-df_rubriques = pd.DataFrame(resultats, columns=["Rubrique", "Consommation_kWh"])
+# --- Logo & Titre ---
+st.image("C:/Users/victo/Downloads/logo_consopilot (1).svg", width=300)
+st.markdown(
+    '<div class="title">OPTIMISEZ VOS HEURES DE CONSOMMATION<br>'
+    '<span class="highlight">RÉDUISEZ VOS FACTURES D’ÉLECTRICITÉ</span></div>',
+    unsafe_allow_html=True
+)
 
-# Calcul des pourcentages
-total = df_rubriques["Consommation_kWh"].sum()
-df_rubriques["%"] = (df_rubriques["Consommation_kWh"] / total * 100).round(1)
+# --- Progress bar (visuelle) ---
+st.markdown("""
+<div style="margin: 30px auto; width: 80%; height: 4px; background-color: #ccc;">
+    <div style="width: 20%; height: 100%; background-color: #FFB800;"></div>
+</div>
+""", unsafe_allow_html=True)
 
-print(df_rubriques)
+# --- Navigation avec HTML ---
+col1, col2 = st.columns(2)
+
+with col1:
+    st.markdown('''
+    <a href="/etiquette1" target="_self">
+        <div class="custom-box">
+            <div class="custom-text">Comment consomme un foyer<br>en France ?</div>
+        </div>
+    </a>
+    ''', unsafe_allow_html=True)
+
+with col2:
+    st.markdown('''
+    <a href="/etiquette2" target="_self">
+        <div class="custom-box">
+            <div class="custom-text">Pourquoi passer au système<br>heures pleines / heures creuses ?</div>
+        </div>
+    </a>
+    ''', unsafe_allow_html=True)
+
+
+# --- Bouton jaune ---
+st.markdown('<br><br><a href="/profil_simulation" target="_self"><button class="compare-button">SIMULATION PERSONNALISÉE ➜</button></a>', unsafe_allow_html=True)
