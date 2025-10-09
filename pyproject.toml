@@ -1,0 +1,22 @@
+[project]
+name = "projet-streamlit"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "Victoria",email = "victoria.viddal@gmail.com"}
+]
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "streamlit (>=1.50.0,<2.0.0)",
+    "pandas (>=2.3.2,<3.0.0)",
+    "matplotlib (>=3.10.6,<4.0.0)",
+    "pplotly (>=0.0.4,<0.0.5)",
+    "plotly (>=6.3.0,<7.0.0)",
+    "streamlit-plotly-events (>=0.0.6,<0.0.7)"
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
