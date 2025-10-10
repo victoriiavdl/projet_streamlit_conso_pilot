@@ -68,8 +68,15 @@ body { background-color: #0C2340; }
 if "page" not in st.session_state:
     st.session_state["page"] = "home"
 
-# --- Logo & Titre ---
-st.image("C:/Users/victo/Downloads/logo_consopilot (1).svg", width=300)
+
+# --- Chargement du logo ---
+logo_path = Path("images/logo.jpg")
+
+if logo_path.exists():
+    st.image(str(logo_path), width=300)
+else:
+    st.warning("⚠️ Logo non trouvé — vérifie le dossier 'images/'")
+
 st.markdown(
     '<div class="title">OPTIMISEZ VOS HEURES DE CONSOMMATION<br>'
     '<span class="highlight">RÉDUISEZ VOS FACTURES D’ÉLECTRICITÉ</span></div>',
