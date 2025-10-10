@@ -246,50 +246,75 @@ def main():
             # Utilise surtout les HP : mais il garde quand même un peu de HC (chauffe-eau, etc.)
             part_hc_finale = max(part_hc_finale, 0.35)
 
-        # --- Calibration sur le budget HP SEUL
+        # --- Calibration adaptative selon le profil utilisateur
         prix_hp, prix_hc = 0.27, 0.21
-        facture_hp_brute = conso_total * prix_hp
         budget_annuel_user = budget * 12 if periode == "Mensuelle" else budget
 
-        if facture_hp_brute > 0:
-            coef_calibration = budget_annuel_user / facture_hp_brute
+        if contacteur_hphc and hc_cycles:
+            # 🧭 Cas utilisateur déjà optimisé : le budget déclaré correspond à la facture HP/HC
+            prix_mix_prelim = (1 - part_hc_finale) * prix_hp + part_hc_finale * prix_hc
+            facture_mix_brute = conso_total * prix_mix_prelim
+            if facture_mix_brute > 0:
+                coef_calibration = budget_annuel_user / facture_mix_brute
+            else:
+                coef_calibration = 1.0
         else:
-            coef_calibration = 1.0
+            # 🧮 Cas classique : calibration sur HP seul
+            facture_hp_brute = conso_total * prix_hp
+            if facture_hp_brute > 0:
+                coef_calibration = budget_annuel_user / facture_hp_brute
+            else:
+                coef_calibration = 1.0
 
-        # Ajustement global
+        # ✅ Application du coefficient global
         conso_total *= coef_calibration
         conso_base_saison *= coef_calibration
         conso_chauffe_eau_saison *= coef_calibration
         conso_appareils *= coef_calibration
 
-        # ---- 6) Factures (€/mois et €/an)
-        prix_hp, prix_hc = 0.27, 0.21
-        # Prix moyen pondéré par part HC
+        # --- Calcul des factures mensuelles
         prix_mix = (1 - part_hc_finale) * prix_hp + part_hc_finale * prix_hc
 
-        # conso_mois : si Mensuelle → pondération par mois ; si Annuelle → 1/12
         if periode == "Annuelle":
             conso_mois = conso_total / 12
         else:
             profil_mensuel = {1:0.12, 2:0.10, 3:0.09, 4:0.08, 5:0.07, 6:0.06, 7:0.06, 8:0.06, 9:0.07, 10:0.08, 11:0.09, 12:0.12}
-            poids_mois = profil_mensuel.get(mois_num, 1/12)
+            poids_mois = profil_mensuel.get(mois_map.get(mois), 1/12)
             conso_mois = conso_total * poids_mois
 
-        # Montants
         facture_hp_mois  = conso_mois * prix_hp
         facture_mix_mois = conso_mois * prix_mix
         economie_mois    = facture_hp_mois - facture_mix_mois
 
-        facture_hp_an  = conso_total * prix_hp
-        facture_mix_an = conso_total * prix_mix
-        economie_an    = facture_hp_an - facture_mix_an
+        # ==========================================
+        # 🧩 FILTRE DE COHÉRENCE AVEC LE BUDGET
+        # ==========================================
+        budget_mensuel_user = budget if periode == "Mensuelle" else budget / 12
+        facture_max = budget_mensuel_user * 1.05  # tolérance de +5 %
 
-        # ---- 7) CO2 (kg/an)
+        # Si la facture HP/HC dépasse trop le budget → recale à la baisse
+        if facture_mix_mois > facture_max:
+            ratio = budget_mensuel_user / facture_mix_mois
+            facture_mix_mois *= ratio
+            facture_hp_mois *= ratio
+            economie_mois = facture_hp_mois - facture_mix_mois
+
+        # Si HP/HC > HP (erreur logique) → forcer HC < HP
+        if facture_mix_mois >= facture_hp_mois:
+            facture_mix_mois = facture_hp_mois * 0.97
+            economie_mois = facture_hp_mois - facture_mix_mois
+    
+            # ---- 7) CO2 (kg/an)
         co2_hp, co2_hc = 60, 30  # gCO2/kWh → (ici on raisonne en « coefficient » simple)
         emissions_hp  = conso_total * co2_hp / 1000
         emissions_mix = conso_total * ((1 - part_hc_finale) * co2_hp + part_hc_finale * co2_hc) / 1000
         gain_co2 = emissions_hp - emissions_mix
         equiv_km = gain_co2 / 0.17
+
+        # --- Calcul des factures annuelles (en cohérence avec les mensuelles)
+        facture_hp_an  = conso_total * prix_hp
+        facture_mix_an = conso_total * prix_mix
+        economie_an    = facture_hp_an - facture_mix_an
 
         return dict(
             conso_total=conso_total, conso_mois=conso_mois,
@@ -319,6 +344,8 @@ def main():
             st.write(f" **Nombre de personnes :** {personnes}")
             st.write(f" **Chauffe-eau :** {chauffe_eau}")
             st.write(f" **Contacteur HP/HC :** {'Oui' if contacteur_hphc else 'Non'}")
+
+        
             if periode == "Mensuelle":
                 st.write(f" **Mois sélectionné :** {mois}")
             st.write(f" **Télétravail :** {teletravail} j/sem")
@@ -334,15 +361,27 @@ def main():
     with col2:
         with st.container(border=True):
             st.subheader(" 📉 Facture ")
-            st.markdown("")
             if periode == "Mensuelle":
                 st.metric("Facture (HP seul)", f"{res['facture_hp_mois']:.0f} € / mois")
                 st.metric("Facture (HP/HC)", f"{res['facture_mix_mois']:.0f} € / mois")
-                st.success(f"💸 Économie estimée : **{res['economie_mois']:.0f} € / mois**")
+
+                # 🎯 Affichage conditionnel du message d'économie
+                if contacteur_hphc and hc_cycles:
+                    st.info("Votre budget correspond déjà à un usage optimisé en heures creuses ⚡")
+                elif res['economie_mois'] > 1:
+                    st.success(f"💸 Économie estimée : **{res['economie_mois']:.0f} € / mois**")
+                else:
+                    st.caption("Aucune économie supplémentaire possible : profil déjà efficace ✅")
             else:
                 st.metric("Facture (HP seul)", f"{res['facture_hp_an']:.0f} € / an")
                 st.metric("Facture (HP/HC)", f"{res['facture_mix_an']:.0f} € / an")
-                st.success(f"💸 Économie estimée : **{res['economie_an']:.0f} € / an**")
+
+                if contacteur_hphc and hc_cycles:
+                    st.info("Votre budget correspond déjà à un usage optimisé en heures creuses ⚡")
+                elif res['economie_an'] > 12:
+                    st.success(f"💸 Économie estimée : **{res['economie_an']:.0f} € / an**")
+                else:
+                    st.caption("Aucune économie supplémentaire possible : profil déjà efficace ✅")
 
             st.divider()
             st.subheader(" 🌱 Emissions CO₂ ")
