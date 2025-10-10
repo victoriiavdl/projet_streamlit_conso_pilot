@@ -3,7 +3,7 @@ import pandas as pd
 
 def main():
     st.set_page_config(page_title="Résultats – Simulation HP/HC", layout="wide")
-    
+
     st.markdown("# Résultats de votre simulation HP/HC")
 
     st.markdown("""            
@@ -337,7 +337,7 @@ def main():
             st.subheader(" 🌱 Emissions CO₂ ")
             st.metric("Émissions CO₂ (HP seul)", f"{res['emissions_hp']:.0f} kg/an")
             st.metric("Émissions CO₂ (HP/HC)", f"{res['emissions_mix']:.0f} kg/an")
-            st.info(f"✨ Gain : **{res['gain_co2']:.0f} kgCO₂/an** ≈ **{res['equiv_km']:.0f} km** en voiture 🚗")
+            st.info(f"✨ Gain : **{res['gain_co2']:.0f} kgCO₂/an** ≈ **{res['equiv_km']:.0f} km** en voiture")
 
 
     # ---- COLONNE 3 : CONSEILS
@@ -366,7 +366,7 @@ def main():
                     st.info(" Chauffe-eau **manuel** : déclenchez-le la **nuit (23h–7h)** pour profiter des HC.")
 
             if vacances == "Oui, hors de chez moi" and not coupe_ce_vac and vacances_duree > 0 and chauffe_eau != "Non électrique":
-                st.info("🚨 En vacances hors domicile : **coupez le chauffe-eau** la prochaine fois pour économiser 💸")
+                st.info("🚨 En vacances hors domicile : **coupez le chauffe-eau** la prochaine fois pour économiser")
 
             st.caption("💡 Astuce : des appareils récents (classe A ou B) peuvent réduire la conso électroménager de 10 à 30 %.")
 
