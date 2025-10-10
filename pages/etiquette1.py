@@ -369,14 +369,13 @@ def main():
             (en kWh/an selon la taille du foyer, en nombre de personnes)
             </p>
             """, unsafe_allow_html=True)
-
+            
             @st.cache_data
             def load_logement():
                 """Charge la base de consommation par type de logement."""
-                return pd.read_csv(
-                    r"C:/Users/victo/Documents/cours_mosef/cours_base_de_donnees_dashboards/bases_de_donnees/etiquette1/consommation_logement.csv",
-                    sep=";"
-            ) 
+                chemin_logement = "data/consommation_logement.csv"
+                return pd.read_csv(chemin_logement, sep=";")
+
 
             df_logement = load_logement()
     
