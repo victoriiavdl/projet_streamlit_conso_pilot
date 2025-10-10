@@ -49,15 +49,25 @@ def main():
     # 2) Fonction de calculs (robuste)
     # ==============================
     def compute_simulation():
-        # ---- Chargement des bases
-        df_logement = pd.read_csv(
-            r"C:/Users/victo/Documents/cours_mosef/cours_base_de_donnees_dashboards/bases_de_donnees/etiquette1/consommation_logement.csv",
-            sep=";"
-        )
-        df_app = pd.read_csv(
-            r"C:/Users/victo/Documents/cours_mosef/cours_base_de_donnees_dashboards/bases_de_donnees/etiquette1/elecdom_conso_annuelles_update5.csv",
-            sep=";", low_memory=False
-        )
+        # ==============================
+        # 🔹 Chargement des bases
+        # ==============================
+        @st.cache_data
+        def load_logement():
+            """Charge la base de consommation par type de logement."""
+            chemin_logement = "data/consommation_logement.csv"
+            return pd.read_csv(chemin_logement, sep=";")
+
+        @st.cache_data
+        def load_appareils():
+            """Charge la base de consommation des appareils électroménagers."""
+            chemin_app = "data/elecdom_conso_annuelles_update5.csv"
+            return pd.read_csv(chemin_app, sep=";", low_memory=False)
+
+        # --- Chargement depuis le cache ---
+        df_logement = load_logement()
+        df_app = load_appareils()
+
         # Nettoyage éventuel
         if df_app["consommation_kWh"].dtype == "object":
             df_app["consommation_kWh"] = (
