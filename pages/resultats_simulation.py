@@ -367,7 +367,7 @@ def main():
 
                 # 🎯 Affichage conditionnel du message d'économie
                 if contacteur_hphc and hc_cycles:
-                    st.info("Votre budget correspond déjà à un usage optimisé en heures creuses ⚡")
+                    st.success("Votre budget correspond déjà à un usage optimisé en heures creuses")
                 elif res['economie_mois'] > 1:
                     st.success(f"💸 Économie estimée : **{res['economie_mois']:.0f} € / mois**")
                 else:
@@ -377,7 +377,7 @@ def main():
                 st.metric("Facture (HP/HC)", f"{res['facture_mix_an']:.0f} € / an")
 
                 if contacteur_hphc and hc_cycles:
-                    st.info("Votre budget correspond déjà à un usage optimisé en heures creuses ⚡")
+                    st.success("Votre budget correspond déjà à un usage optimisé en heures creuses")
                 elif res['economie_an'] > 12:
                     st.success(f"💸 Économie estimée : **{res['economie_an']:.0f} € / an**")
                 else:
