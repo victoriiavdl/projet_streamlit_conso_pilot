@@ -187,27 +187,6 @@ def main():
         # ---- 4) Total conso (kWh/an)
         conso_total = conso_base_saison + conso_appareils + conso_chauffe_eau_saison + ve_kwh_annuel
 
-        # --- Calibration sur le budget déclaré de l'utilisateur
-        if periode == "Mensuelle":
-            budget_annuel_user = budget * 12
-        else:
-            budget_annuel_user = budget
-
-        facture_hp_brute = conso_total * 0.27  # prix_hp (valeur de base)
-
-        if facture_hp_brute > 0:
-            coef_calibration = budget_annuel_user / facture_hp_brute
-        else:
-            coef_calibration = 1.0
-
-        # Ajustement de toutes les consommations
-        conso_total *= coef_calibration
-        conso_base_saison *= coef_calibration
-        conso_chauffe_eau_saison *= coef_calibration
-        conso_appareils *= coef_calibration
-
-        # ---- 5) Répartition HP/HC (part HC)
-        is_winter = mois_num in (11, 12, 1, 2, 3) if mois_num is not None else False
 
 
         # ---- 5) Répartition HP/HC (part HC)
@@ -227,6 +206,7 @@ def main():
         tt_ratio = min(max(teletravail, 0), 5) / 5.0
         factor_day = day_window_fraction * efficience_decalage * tt_ratio
 
+        # coefficients d'efficacité (jour/nuit)
         caps_day   = {"LL": 0.90, "LV": 0.70, "SL": 0.80}
         caps_night = {"LL": 0.20, "LV": 0.90, "SL": 0.20}
         eff_day    = {"LL": 0.9,  "LV": 1.0,  "SL": 0.6}
@@ -241,6 +221,7 @@ def main():
         ll_total_fraction = shift_day_ll + shift_night_ll
         shift_night_sl = min(shift_night_sl_raw, ll_total_fraction)
 
+        # calcul des parts HC par appareil
         hc_ll = conso_ll_user * (shift_day_ll + shift_night_ll)
         hc_lv = conso_lv_user * (shift_day_lv + shift_night_lv)
         hc_sl = conso_sl_user * (shift_day_sl + shift_night_sl)
@@ -250,16 +231,36 @@ def main():
         part_hc_chauffe_eau = (hc_ce_effective / conso_total) if conso_total > 0 else 0.0
         part_hc_appareils   = (hc_appareils / conso_total)   if conso_total > 0 else 0.0
         part_hc_ve          = ((ve_kwh_annuel * hc_ratio_ve) / conso_total) if conso_total > 0 else 0.0
+
+        # ---- part HC finale de base
         part_hc_finale = min(max(part_hc_chauffe_eau + part_hc_appareils + part_hc_ve, 0.0), 0.95)
 
-        if hc_cycles:
-            part_hc_finale = min(part_hc_finale + 0.25, 0.95)
+        # ---- Ajustement comportement utilisateur
+        if hc_cycles and chauffe_eau == "Automatique" and contacteur_hphc:
+            # Profil déjà optimisé : forte part HC
+            part_hc_finale = max(part_hc_finale, 0.80)
+        elif hc_cycles:
+            # Utilise souvent les HC, sans automatisme
+            part_hc_finale = max(part_hc_finale, 0.65)
         else:
-            part_hc_finale = min(part_hc_finale + 0.05, 0.95)
-        
-        # --- Bonus : effet du contacteur HP/HC avec chauffe-eau automatique
-        if contacteur_hphc and chauffe_eau == "Automatique":
-            part_hc_finale = min(part_hc_finale + 0.15, 0.95)
+            # Utilise surtout les HP : mais il garde quand même un peu de HC (chauffe-eau, etc.)
+            part_hc_finale = max(part_hc_finale, 0.35)
+
+        # --- Calibration sur le budget HP SEUL
+        prix_hp, prix_hc = 0.27, 0.21
+        facture_hp_brute = conso_total * prix_hp
+        budget_annuel_user = budget * 12 if periode == "Mensuelle" else budget
+
+        if facture_hp_brute > 0:
+            coef_calibration = budget_annuel_user / facture_hp_brute
+        else:
+            coef_calibration = 1.0
+
+        # Ajustement global
+        conso_total *= coef_calibration
+        conso_base_saison *= coef_calibration
+        conso_chauffe_eau_saison *= coef_calibration
+        conso_appareils *= coef_calibration
 
         # ---- 6) Factures (€/mois et €/an)
         prix_hp, prix_hc = 0.27, 0.21
