@@ -44,10 +44,8 @@ def main():
     # ==============================
     @st.cache_data
     def load_data():
-        df = pd.read_csv(
-            r"C:/Users/victo/Documents/cours_mosef/cours_base_de_donnees_dashboards/bases_de_donnees/etiquette1/elecdom_conso_annuelles_update5.csv",
-            sep=";", encoding="utf-8", low_memory=False
-        )
+        df = pd.read_csv("data/elecdom_conso_annuelles_update5.csv", sep=";", encoding="utf-8", low_memory=False)
+
         df["consommation_kWh"] = (
             df["consommation_kWh"].astype(str)
             .str.replace("\xa0", "", regex=False)
@@ -259,7 +257,7 @@ def main():
             @st.cache_data
             def load_rte_data():
                 """Charge et fusionne tous les fichiers RTE annuels."""
-                path = r"C:/Users/victo/Documents/cours_mosef/cours_base_de_donnees_dashboards/bases_de_donnees/etiquette1/"
+                path = "data/"  # ✅ Chemin relatif compatible Streamlit Cloud
                 files = glob.glob(path + "eCO2mix_RTE_Annuel-Definitif_20*.csv")
 
                 dfs = []
@@ -276,6 +274,7 @@ def main():
 
                 df_all = pd.concat(dfs, ignore_index=True).sort_values("Datetime").set_index("Datetime")
                 return df_all
+
             
             df_all = load_rte_data()
 
