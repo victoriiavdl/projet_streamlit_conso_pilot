@@ -357,7 +357,7 @@ def main():
                     margin=dict(t=20, b=55)
                 )
 
-                st.plotly_chart(fig, width="stretch")
+                st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
 
 
 
@@ -369,7 +369,7 @@ def main():
             (en kWh/an selon la taille du foyer, en nombre de personnes)
             </p>
             """, unsafe_allow_html=True)
-            
+
             @st.cache_data
             def load_logement():
                 """Charge la base de consommation par type de logement."""
