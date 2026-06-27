@@ -3,16 +3,15 @@ name = "consopilot"
 version = "1.0.0"
 description = "Dashboard interactif d'optimisation de la consommation électrique en France"
 authors = [
-    {name = "Victoria", email = "victoria.viddal@gmail.com"}
+    {name = "Victoria V."}
 ]
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.10"
 dependencies = [
-    "streamlit>=1.50.0,<2.0.0",
-    "pandas>=2.3.0,<3.0.0",
-
-    "plotly>=6.3.0,<7.0.0",
-    "streamlit-plotly-events>=0.0.6,<0.0.7",
+    "streamlit>=1.30.0",
+    "pandas>=2.0.0",
+    "plotly>=5.0.0",
+    "streamlit-plotly-events>=0.0.6",
 ]
 
 [build-system]

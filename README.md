@@ -2,7 +2,7 @@
 
 [![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://consopilot.streamlit.app)
 
-> **Accéder à l'application :** [https://consopilot.streamlit.app](https://projetappconsopilot-mop8sdy2mr8wqfk4ezyyln.streamlit.app/)
+> **Accéder à l'application :** [https://consopilot.streamlit.app](https://consopilot.streamlit.app)
 
 ## Présentation
 
