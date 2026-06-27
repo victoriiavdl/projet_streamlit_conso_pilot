@@ -66,7 +66,3 @@ streamlit run app.py
 ## Contexte
 
 Ce projet a été réalisé dans le cadre d'un cours de **Bases de Données et Dashboards Interactifs** (Master MOSEF). L'objectif était de concevoir un outil de data visualisation à partir de données ouvertes, en mettant l'accent sur l'interactivité et l'aide à la décision pour les utilisateurs finaux.
-
-## Auteure
-
-**Victoria Viddal** — [GitHub](https://github.com/victoriiavdl)
