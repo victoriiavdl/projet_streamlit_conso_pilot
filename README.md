@@ -53,6 +53,12 @@ consopilot/
 ```bash
 git clone https://github.com/victoriiavdl/projet_streamlit_conso_pilot.git
 cd projet_streamlit_conso_pilot
+
+# Avec uv (recommandé)
+uv sync
+uv run streamlit run app.py
+
+# Ou avec pip
 pip install -r requirements.txt
 streamlit run app.py
 ```
