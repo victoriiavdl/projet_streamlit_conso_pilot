@@ -130,21 +130,7 @@ def main():
         coef_par_defaut = {1:1.15,2:1.08,3:1.00,4:0.95,5:0.92,6:0.90,7:0.93,8:0.92,9:0.96,10:1.02,11:1.08,12:1.15}
         coef_mois = 1.0
         if mois_num is not None:
-            try:
-                df_profil = pd.read_csv(
-                    r"C:/Users/victo/Documents/cours_mosef/cours_base_de_donnees_dashboards/bases_de_donnees/etiquette1/profil_mensuel_conso.csv",
-                    sep=";", encoding="utf-8", low_memory=False
-                )
-                if df_profil["Mois"].dtype == "object":
-                    df_profil["Mois_num"] = df_profil["Mois"].map(mois_map).fillna(pd.to_numeric(df_profil["Mois"], errors="coerce"))
-                else:
-                    df_profil["Mois_num"] = df_profil["Mois"]
-                df_profil = df_profil.dropna(subset=["Mois_num", "Coef"])
-                df_profil["Mois_num"] = df_profil["Mois_num"].astype(int)
-                row = df_profil.loc[df_profil["Mois_num"] == mois_num, "Coef"]
-                coef_mois = float(row.iloc[0]) if not row.empty else coef_par_defaut.get(mois_num, 1.0)
-            except Exception:
-                coef_mois = coef_par_defaut.get(mois_num, 1.0)
+            coef_mois = coef_par_defaut.get(mois_num, 1.0)
 
         conso_base_saison = conso_base * coef_mois
 

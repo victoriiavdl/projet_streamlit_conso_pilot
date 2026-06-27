@@ -1,9 +1,9 @@
+import glob
+
 import pandas as pd
 import streamlit as st
 import plotly.express as px
 from streamlit_plotly_events import plotly_events
-import glob
-from urllib.parse import quote
 
 
 def main():

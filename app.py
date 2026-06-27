@@ -1,7 +1,5 @@
 from pathlib import Path
 import streamlit as st
-from pages import etiquette1, etiquette2, profil_simulation
-import plotly.express as px
 
 # --- Page config ---
 st.set_page_config(page_title="Comparateur Énergie", layout="centered")
