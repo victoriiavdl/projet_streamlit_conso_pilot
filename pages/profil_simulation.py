@@ -149,7 +149,7 @@ def main():
     # ==============================
     col1, col2, col3 = st.columns([1.6, 0.6, 1.5])
     with col2:
-        bouton = st.button("🧮 Faire le calcul maintenant", use_container_width=False)
+        bouton = st.button("🧮 Faire le calcul maintenant", width='content')
 
     # Placeholder pour afficher les erreurs centrées
     error_placeholder = st.empty()

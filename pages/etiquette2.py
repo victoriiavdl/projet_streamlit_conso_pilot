@@ -258,19 +258,19 @@ def main():
 
             st.markdown("**Type de logement**")
             logement = st.radio(
-                "", df_logement["Type_logement"].unique(),
+                "Type de logement", df_logement["Type_logement"].unique(),
                 key="logement", label_visibility="collapsed"
             )
 
             st.markdown("**Nombre de personnes**")
             nb_personnes = st.slider(
-                "", 1, 4, 2,
+                "Nombre de personnes", 1, 4, 2,
                 key="nb_personnes", label_visibility="collapsed"
             )
 
             st.markdown("**% de consommation en HC**")
             part_hc = st.slider(
-                "", 0, 100, 40, step=5,
+                "Part HC (%)", 0, 100, 40, step=5,
                 key="part_hc", label_visibility="collapsed"
             ) / 100
 
@@ -324,7 +324,7 @@ def main():
                 margin=dict(t=30, b=30, l=20, r=20)
             )
 
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
             st.success(f"💡 Avec **{int(part_hc*100)} %** en HC, économie ≈ **{economie:.0f} € / an.**")
 
 
@@ -351,7 +351,7 @@ def main():
     # ==============================
     col_retour, col_vide = st.columns([0.2, 1])
     with col_retour:
-        if st.button("Retour à l'accueil", use_container_width=True):
+        if st.button("Retour à l'accueil", width='stretch'):
             st.switch_page("app.py")
 
 

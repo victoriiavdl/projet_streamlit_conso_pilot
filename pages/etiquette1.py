@@ -239,7 +239,7 @@ def main():
                 df_rubrique_detail["Consommation moyenne par foyer (kWh/an)"] = df_rubrique_detail["Consommation moyenne par foyer (kWh/an)"].round(1)
 
                 # Affichage
-                st.dataframe(df_rubrique_detail, use_container_width=True, hide_index=True)
+                st.dataframe(df_rubrique_detail, width='stretch', hide_index=True)
 
 
 
@@ -357,7 +357,7 @@ def main():
                     margin=dict(t=20, b=55)
                 )
 
-                st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+                st.plotly_chart(fig, width='stretch', config={"displayModeBar": False})
 
 
 
@@ -436,14 +436,14 @@ def main():
             paper_bgcolor="white"
             )
 
-            st.plotly_chart(fig3, use_container_width=True)
+            st.plotly_chart(fig3, width='stretch')
 
     # ==============================
     # 🔙 Bouton retour à l'accueil (app.py)
     # ==============================
     col_retour, col_vide = st.columns([0.2, 1])
     with col_retour:
-        if st.button("Retour à l'accueil", use_container_width=True):
+        if st.button("Retour à l'accueil", width='stretch'):
             st.switch_page("app.py")
 
 
